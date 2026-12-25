@@ -505,7 +505,7 @@ impl State {
         }
     }
     pub fn clock(&self, minutes: i64) -> String {
-        smooth_core::date::clock(minutes, self.h24())
+        smooth_core::i18n::clock(minutes, self.h24())
     }
     pub fn draft(&self, f: Field) -> &str {
         self.drafts.get(&f).map_or("", |t| t.text.as_str())
@@ -618,7 +618,7 @@ mod tests {
     use super::*;
     #[test]
     fn a_holiday_lasts_all_day() {
-        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, polish: false });
+        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: smooth_core::i18n::Language::En });
         let d = Date::new(2026, 12, 24);
         st.events = vec![Event { title: "Holiday".into(), place: String::new(), start: d.at(0), end: d.add(2).at(0), all_day: true }];
         for day in [d, d.add(1)] {
