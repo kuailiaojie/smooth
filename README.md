@@ -61,7 +61,7 @@ mode, colour picker, night light, and the icons other programs keep in the notif
 
 ![Light theme: weather, home panel and Start](docs/images/light.jpg)
 
-Colours follow the wallpaper. There is a dark and a light theme, English and Polish, keyboard control everywhere, names
+Colours follow the wallpaper. There is a dark and a light theme, English, Polish and Simplified Chinese, keyboard control everywhere, names
 and values for screen readers, and no movement when Windows is told to show no animations.
 
 | Keys | |
@@ -112,7 +112,8 @@ The file is not signed, so Windows may warn about it the first time. To build it
 Visual Studio C++ build tools, and run `cargo build --release`; the program is then in `target\release`.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it. Settings, to-dos and the rest live in
-`%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand.
+`%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand. The interface language is under *Settings → General → Language*
+(`auto`, `en`, `pl` or `zh-cn` in `config.toml`).
 
 Needs Windows 11 on x64. So far it has run on one build of Windows, 26300.
 

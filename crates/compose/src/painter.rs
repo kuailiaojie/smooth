@@ -3,7 +3,7 @@
 use crate::gfx::Gfx;
 use smooth_shapes::color::Color;
 use smooth_shapes::{rect, Rect};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use windows::core::*;
@@ -41,6 +41,9 @@ pub struct Shared {
     dwrite: IDWriteFactory,
     formats: RefCell<HashMap<Key, IDWriteTextFormat>>,
     family: RefCell<(HSTRING, HSTRING)>,
+    /// What the user asked for; empty means the system typeface.
+    wanted: RefCell<String>,
+    cjk: Cell<bool>,
     round: ID2D1StrokeStyle,
     /// Figures of equal width, so clocks and percentages do not wobble.
     tabular: IDWriteTypography,
@@ -63,14 +66,35 @@ impl Shared {
                 widths: Default::default(),
                 formats: Default::default(),
                 family: RefCell::new(("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into())),
+                wanted: RefCell::new(String::new()),
+                cjk: Cell::new(false),
                 round: factory.cast::<ID2D1Factory>()?.CreateStrokeStyle(&cap, None)?,
             })
         }
     }
     /// Empty name: the system's own typeface.
     pub fn set_family(&self, name: &str) {
-        let sys = name.is_empty() || !self.has_family(name);
-        *self.family.borrow_mut() = if sys { ("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into()) } else { (name.into(), name.into()) };
+        *self.wanted.borrow_mut() = name.to_string();
+        self.refresh_family();
+    }
+    /// Chinese text falls back to Microsoft YaHei UI instead of Segoe UI, which has no CJK glyphs.
+    pub fn set_chinese(&self, on: bool) {
+        if self.cjk.replace(on) != on {
+            self.refresh_family();
+        }
+    }
+    fn refresh_family(&self) {
+        let name = self.wanted.borrow().clone();
+        let custom = !name.is_empty() && self.has_family(&name);
+        let (text, display) = if custom {
+            (name.clone(), name)
+        } else if self.cjk.get() {
+            let fam = ["Microsoft YaHei UI", "Microsoft YaHei", "SimSun"].into_iter().find(|f| self.has_family(f)).unwrap_or("Segoe UI Variable Text");
+            (fam.to_string(), fam.to_string())
+        } else {
+            ("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into())
+        };
+        *self.family.borrow_mut() = (text.into(), display.into());
         self.formats.borrow_mut().clear();
         self.widths.borrow_mut().clear();
     }

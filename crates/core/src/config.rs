@@ -55,7 +55,19 @@ choice!(MotionStyle { Springy, Calm });
 choice!(MotionSpeed { Normal, Relaxed, Snappy });
 choice!(Clock { Auto, H24, H12 });
 choice!(Units { Celsius, Fahrenheit });
-choice!(Lang { Auto, En, Pl });
+choice!(Lang { Auto, En, Pl, ZhCn });
+
+impl Lang {
+    /// The language to show, given what Windows is set to.
+    pub fn resolved(self, automatic: crate::i18n::Language) -> crate::i18n::Language {
+        match self {
+            Lang::Auto => automatic,
+            Lang::En => crate::i18n::Language::En,
+            Lang::Pl => crate::i18n::Language::Pl,
+            Lang::ZhCn => crate::i18n::Language::ZhCn,
+        }
+    }
+}
 choice!(Size { Normal, Small, Large, Larger });
 choice!(Engine { Google, DuckDuckGo, Bing, Brave });
 
@@ -472,6 +484,11 @@ mod tests {
         c.bar.icons.insert("app".into(), "C:\\x.png".into());
         c.weather.town = Some(Town { name: "Łódź".into(), region: "PL".into(), lat: 51.7, lon: 19.4 });
         c.bar.pins = Some(vec!["a".into()]);
+        c.general.language = Lang::ZhCn;
+        let text = toml::to_string_pretty(&c).unwrap();
+        assert!(text.contains("language = \"zh-cn\""), "{text}");
+        assert_eq!(Config::parse(&text), c);
+        assert_eq!(Config::parse("[general]\nlanguage = \"zh-cn\"\n").general.language, Lang::ZhCn);
         assert!(!Config::parse("[bar]\nall_screens = false").bar.floating_panels);
         c.bar.floating_panels = true;
         assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
